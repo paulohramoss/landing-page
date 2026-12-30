@@ -142,7 +142,10 @@ function Contact({ defaultProjectType = '' }: ContactProps): JSX.Element {
           createdUrls.current.delete(preview);
         }
       });
-      trackEvent('generate_lead', { project_type: getValue('projectType') });
+      trackEvent('generate_lead', {
+        method: 'formulario',
+        project_type: getValue('projectType')
+      });
       setFormStatus('success');
       setSelectedFiles([]);
       setShowFileUpload(false);

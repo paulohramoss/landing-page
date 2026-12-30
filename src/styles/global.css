@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+/* Inter servida pelo próprio site: um arquivo variável cobre os pesos 400–900. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+}
 
 :root {
   color-scheme: light;
@@ -396,6 +403,68 @@ main {
   color: var(--color-muted);
   margin-top: 0.2rem;
   display: block;
+}
+
+/* Entrada do topo — em CSS para não depender do JavaScript.
+   Título, texto e foto só deslizam (sem opacity: 0): já contam como visíveis
+   desde a primeira pintura, o que mantém o LCP baixo. */
+@keyframes heroRise {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+@keyframes heroFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes heroMediaIn {
+  from {
+    transform: translateX(40px) scale(0.96);
+  }
+}
+
+.hero-content > * {
+  animation: heroRise 0.65s ease-out backwards;
+}
+
+.hero-content > .hero-badge,
+.hero-content > .hero-actions,
+.hero-content > .hero-stats {
+  animation-name: heroRise, heroFade;
+}
+
+.hero-content > :nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.hero-content > :nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.hero-content > :nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.hero-content > :nth-child(4) {
+  animation-delay: 0.55s;
+}
+
+.hero-content > :nth-child(5) {
+  animation-delay: 0.7s;
+}
+
+.hero-media {
+  animation: heroMediaIn 0.9s ease-out 0.2s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content > *,
+  .hero-media {
+    animation: none !important;
+  }
 }
 
 /* Social proof bar — faixa de confiança abaixo do hero (sem logos) */
@@ -1441,7 +1510,40 @@ textarea:focus {
 .footer-hours {
   margin: 0;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.footer-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.88rem;
+  text-decoration: underline;
+}
+
+.footer-company {
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.footer-bottom a:hover {
+  color: white;
 }
 
 @keyframes fadeIn {
@@ -1771,6 +1873,56 @@ textarea:focus {
   color: var(--color-primary);
 }
 
+/* ── Política de privacidade e termos ────────────────────── */
+
+.legal-updated {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.legal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.legal-content > section {
+  max-width: 72ch;
+}
+
+.legal-content h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.legal-content p + p,
+.legal-content p + ul,
+.legal-content ul + p {
+  margin-top: 0.9rem;
+}
+
+.legal-content ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.legal-content li + li {
+  margin-top: 0.4rem;
+}
+
+.legal-content strong {
+  color: var(--color-dark);
+}
+
+.legal-content a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
 @media (max-width: 1024px) {
   .footer-grid {
     grid-template-columns: 1fr 1fr;
@@ -2020,6 +2172,53 @@ textarea:focus {
 
   .contact-map {
     height: 240px;
+  }
+}
+
+/* ── Áreas de toque (celular e tablet) ───────────────────── */
+
+/* Mínimo de 44 × 44 px por alvo, com 8 px entre os pontos do topo.
+   O ponto visível continua com 8 px: só a área em volta dele cresce. */
+@media (max-width: 960px), (pointer: coarse) {
+  .menu-toggle {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    /* compensa a área maior: cabeçalho e ícone ficam no mesmo lugar */
+    margin: -7px -2px;
+  }
+
+  .hero-media-dots {
+    right: 0;
+    bottom: 0;
+    gap: 8px;
+  }
+
+  .hero-media-dot,
+  .hero-media-dot.is-active {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: none;
+    transform: none;
+  }
+
+  .hero-media-dot::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+  }
+
+  .hero-media-dot.is-active::before {
+    background: white;
+    transform: scale(1.3);
   }
 }
 

@@ -11,7 +11,9 @@ const navigation = [
   { label: 'Contato', href: '/#contato' }
 ];
 
-function Header(): JSX.Element {
+type HeaderProps = { contactHref?: string };
+
+function Header({ contactHref = '#contato' }: HeaderProps): JSX.Element {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -28,7 +30,7 @@ function Header(): JSX.Element {
               </li>
             ))}
           </ul>
-          <a className="nav-cta" href="#contato" onClick={() => setMenuOpen(false)}>
+          <a className="nav-cta" href={contactHref} onClick={() => setMenuOpen(false)}>
             Orçamento grátis
           </a>
         </nav>

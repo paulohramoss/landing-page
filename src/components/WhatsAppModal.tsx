@@ -139,6 +139,7 @@ export function WhatsAppModal({ isOpen, onClose }: WhatsAppModalProps) {
               }}
               onClick={() => {
                 trackEvent('whatsapp_click', { label: item.label });
+                trackEvent('generate_lead', { method: 'whatsapp', label: item.label });
                 onClose();
               }}
             >

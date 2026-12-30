@@ -40,7 +40,10 @@ function ServicePage({ service }: ServicePageProps): JSX.Element {
                 href={whatsappHref}
                 target="_blank"
                 rel="noreferrer"
-                onClick={() => trackEvent('whatsapp_click', { label: service.slug })}
+                onClick={() => {
+                  trackEvent('whatsapp_click', { label: service.slug });
+                  trackEvent('generate_lead', { method: 'whatsapp', label: service.slug });
+                }}
               >
                 <WhatsappLogo size={22} weight="fill" />
                 Pedir orçamento no WhatsApp

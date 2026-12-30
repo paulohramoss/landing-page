@@ -12,11 +12,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = resolve(root, 'dist');
 const ssrDir = resolve(root, 'dist-ssr');
 
-const { render, services, homeFaqs, SITE_URL } = await import(
+const { render, services, legalPages, homeFaqs, SITE_URL } = await import(
   pathToFileURL(resolve(ssrDir, 'entry-server.js')).href
 );
 
-const template = await readFile(resolve(distDir, 'index.html'), 'utf8');
+let template = await readFile(resolve(distDir, 'index.html'), 'utf8');
+
+// CSS embutido no HTML: são ~6 KB comprimidos, e assim o navegador desenha a
+// primeira tela sem esperar outro arquivo.
+const cssLink = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/);
+if (!cssLink) throw new Error('Folha de estilo não encontrada no index.html');
+const css = await readFile(resolve(distDir, `.${cssLink[1]}`), 'utf8');
+template = template.replace(cssLink[0], () => `<style>${css.trim()}</style>`);
 
 const escapeHtml = (value) =>
   value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -104,7 +111,20 @@ const pages = [
         ]
       })
     };
-  })
+  }),
+  ...legalPages.map((page) => ({
+    path: `/${page.slug}/`,
+    file: `${page.slug}/index.html`,
+    priority: '0.3',
+    html: buildPage(`/${page.slug}/`, {
+      meta: {
+        title: page.metaTitle,
+        description: page.metaDescription,
+        url: `${SITE_URL}/${page.slug}/`
+      },
+      schemas: []
+    })
+  }))
 ];
 
 for (const page of pages) {
@@ -122,7 +142,7 @@ ${pages
     (page) => `  <url>
     <loc>${SITE_URL}${page.path}</loc>
     <lastmod>${today}</lastmod>
-    <priority>${page.path === '/' ? '1.0' : '0.8'}</priority>
+    <priority>${page.priority ?? (page.path === '/' ? '1.0' : '0.8')}</priority>
   </url>`
   )
   .join('\n')}

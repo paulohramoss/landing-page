@@ -8,74 +8,63 @@ import {
 import { useReducedMotionSafe } from '../lib/useReducedMotionSafe';
 import boxBanheiro from "../assets/box-banheiro.jpg";
 import boxBanheiroWebp from "../assets/box-banheiro.webp";
+import boxBanheiroWebp480 from "../assets/box-banheiro-480.webp";
+import boxBanheiroWebp800 from "../assets/box-banheiro-800.webp";
 import fachadaCasa from "../assets/fachada-casa.jpg";
 import fachadaCasaWebp from "../assets/fachada-casa.webp";
+import fachadaCasaWebp480 from "../assets/fachada-casa-480.webp";
+import fachadaCasaWebp800 from "../assets/fachada-casa-800.webp";
 import portaAluminio from "../assets/porta-aluminio.jpg";
 import portaAluminioWebp from "../assets/porta-aluminio.webp";
+import portaAluminioWebp480 from "../assets/porta-aluminio-480.webp";
+import portaAluminioWebp800 from "../assets/porta-aluminio-800.webp";
 
 type HeroSlide = {
   alt: string;
   caption: string;
   badge: string;
   src: string;
-  srcWebp: string;
+  srcSetWebp: string;
+  /** Largura em que a foto aparece — o navegador escolhe o arquivo do srcset. */
+  sizes: string;
   objectFit?: "cover" | "contain";
 };
 
 const heroSlides: HeroSlide[] = [
   {
     src: boxBanheiro,
-    srcWebp: boxBanheiroWebp,
+    srcSetWebp: `${boxBanheiroWebp480} 480w, ${boxBanheiroWebp800} 800w, ${boxBanheiroWebp} 1204w`,
     alt: "Box de banheiro com vidro temperado e perfis em alumínio dourado.",
     caption:
       "Box de banheiro com vidro temperado e perfis em alumínio dourado.",
     badge: "Box e Espelhos",
     objectFit: "contain",
+    sizes: "(max-width: 960px) 55vw, 490px",
   },
   {
     src: fachadaCasa,
-    srcWebp: fachadaCasaWebp,
+    srcSetWebp: `${fachadaCasaWebp480} 480w, ${fachadaCasaWebp800} 800w, ${fachadaCasaWebp} 1204w`,
     alt: "Fachada residencial com amplos painéis de vidro.",
     caption: "Fachada residencial com esquadrias de alumínio sob medida.",
     badge: "Fachadas",
+    sizes: "(max-width: 960px) 92vw, 490px",
   },
   {
     src: portaAluminio,
-    srcWebp: portaAluminioWebp,
+    srcSetWebp: `${portaAluminioWebp480} 480w, ${portaAluminioWebp800} 800w, ${portaAluminioWebp} 900w`,
     alt: "Porta de alumínio com acabamento sofisticado.",
     caption:
       "Porta de alumínio de alto padrão para uso comercial e residencial.",
     badge: "Esquadrias",
+    sizes: "(max-width: 960px) 92vw, 490px",
   },
 ];
 
 const SLIDE_DURATION = 7000;
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.15, delayChildren: 0.1 },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 28 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, ease: "easeOut" },
-  },
-};
-
-const mediaVariants: Variants = {
-  hidden: { opacity: 0, x: 40, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-    transition: { duration: 0.9, ease: "easeOut", delay: 0.2 },
-  },
-};
+// A entrada do topo (título, texto, botões, foto) é feita em CSS — ver
+// "Entrada do topo" em global.css. Assim o conteúdo já aparece com o HTML,
+// sem esperar o JavaScript carregar (isso atrasava o LCP no celular).
 
 const slideVariants: Variants = {
   hidden: { opacity: 0, scale: 0.97 },
@@ -172,39 +161,30 @@ function Hero(): JSX.Element {
     <section className="hero" id="inicio">
       <div className="container">
         {/* ── Conteúdo esquerdo ── */}
-        <motion.div
-          className="hero-content"
-          initial="hidden"
-          animate="visible"
-          variants={containerVariants}
-        >
-          <motion.span className="hero-badge" variants={itemVariants}>
+        <div className="hero-content">
+          <span className="hero-badge">
             Vidraçaria em São Miguel do Oeste/SC desde 2001
-          </motion.span>
-          <motion.h1 variants={itemVariants}>
+          </span>
+          <h1>
             Seu box, janela ou fachada sob medida — no prazo e com garantia.
-          </motion.h1>
+          </h1>
 
-          <motion.p variants={itemVariants}>
+          <p>
             Vidro temperado e esquadrias de alumínio instalados pela nossa
             própria equipe, com medição no local e materiais certificados
             INMETRO.
-          </motion.p>
+          </p>
 
-          <motion.div className="hero-actions" variants={itemVariants}>
+          <div className="hero-actions">
             <a className="btn primary" href="#contato">
               Solicitar orçamento grátis
             </a>
             <a className="btn secondary" href="#portfolio">
               Ver projetos realizados
             </a>
-          </motion.div>
+          </div>
 
-          <motion.ul
-            className="hero-stats"
-            ref={statsRef}
-            variants={itemVariants}
-          >
+          <ul className="hero-stats" ref={statsRef}>
             <li>
               <strong>{count25}+</strong>
               <span>Anos de experiência</span>
@@ -217,16 +197,11 @@ function Hero(): JSX.Element {
               <strong>{count49.toFixed(1)}/5</strong>
               <span>Avaliação no Google</span>
             </li>
-          </motion.ul>
-        </motion.div>
+          </ul>
+        </div>
 
         {/* ── Media direita (sobre o bloco azul) ── */}
-        <motion.div
-          className="hero-media"
-          initial="hidden"
-          animate="visible"
-          variants={mediaVariants}
-        >
+        <div className="hero-media">
           <motion.div
             className="hero-media-slides"
             animate={
@@ -248,7 +223,7 @@ function Hero(): JSX.Element {
             }
           >
             {/* Badge flutuante */}
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={activeSlide.badge}
                 className="hero-media-badge"
@@ -262,46 +237,37 @@ function Hero(): JSX.Element {
             </AnimatePresence>
 
             {/* Slide de imagem */}
-            {prefersReducedMotion ? (
-              <picture>
-                <source srcSet={activeSlide.srcWebp} type="image/webp" />
-                <img
-                  className="hero-media-image"
-                  src={activeSlide.src}
-                  alt={activeSlide.alt}
-                  {...{ fetchpriority: "high" }}
-                  style={{ objectFit: activeSlide.objectFit ?? "cover" }}
-                />
-              </picture>
-            ) : (
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeSlide.src}
-                  className="hero-media-image"
-                  initial="hidden"
-                  animate="visible"
-                  exit="hidden"
-                  variants={slideVariants}
-                >
-                  <picture>
-                    <source srcSet={activeSlide.srcWebp} type="image/webp" />
-                    <img
-                      src={activeSlide.src}
-                      alt={activeSlide.alt}
-                      {...{ fetchpriority: currentSlide === 0 ? "high" : "auto" }}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: activeSlide.objectFit ?? "cover",
-                      }}
-                    />
-                  </picture>
-                </motion.div>
-              </AnimatePresence>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeSlide.src}
+                className="hero-media-image"
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
+                variants={prefersReducedMotion ? undefined : slideVariants}
+              >
+                <picture>
+                  <source
+                    srcSet={activeSlide.srcSetWebp}
+                    sizes={activeSlide.sizes}
+                    type="image/webp"
+                  />
+                  <img
+                    src={activeSlide.src}
+                    alt={activeSlide.alt}
+                    {...{ fetchpriority: currentSlide === 0 ? "high" : "auto" }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: activeSlide.objectFit ?? "cover",
+                    }}
+                  />
+                </picture>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Caption */}
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {activeSlide.caption && (
                 <motion.figcaption
                   key={activeSlide.caption}
@@ -342,7 +308,7 @@ function Hero(): JSX.Element {
               })}
             </div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,4 +1,6 @@
 import { InstagramLogo, FacebookLogo } from '@phosphor-icons/react';
+import { COMPANY } from '../data/company';
+import { legalPages } from '../data/legal';
 
 const quickLinks = [
   { label: 'Início', href: '/#inicio' },
@@ -68,9 +70,22 @@ function Footer(): JSX.Element {
           </div>
         </div>
 
-        <p className="footer-copy">
-          © {new Date().getFullYear()} Vidraçaria Ramos. Todos os direitos reservados.
-        </p>
+        <div className="footer-bottom">
+          <nav className="footer-legal" aria-label="Informações legais">
+            {legalPages.map((page) => (
+              <a key={page.slug} href={`/${page.slug}/`}>{page.name}</a>
+            ))}
+          </nav>
+          <p className="footer-company">
+            {COMPANY.legalName} · CNPJ {COMPANY.cnpj}
+            <br />
+            {COMPANY.city} · <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> · WhatsApp{' '}
+            <a href={COMPANY.whatsappUrl} target="_blank" rel="noreferrer">{COMPANY.phone}</a>
+          </p>
+          <p className="footer-copy">
+            © {new Date().getFullYear()} Vidraçaria Ramos. Todos os direitos reservados.
+          </p>
+        </div>
       </div>
     </footer>
   );
